@@ -1,4 +1,5 @@
-import { ClerkProvider, SignInButton, SignedIn, SignedOut, UserButton } from '@clerk/nextjs'
+import { ClerkProvider, SignInButton, UserButton } from '@clerk/nextjs'
+import { auth } from '@clerk/nextjs/server'
 import { Playfair_Display, DM_Sans } from "next/font/google";
 import "./globals.css";
 
@@ -17,7 +18,9 @@ export const metadata = {
   description: "Handcrafted monthly letters by post for healing, planning, and creative thinking.",
 };
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  const { userId } = await auth();
+
   return (
     <ClerkProvider>
       <html lang="en">
@@ -35,21 +38,20 @@ export default function RootLayout({ children }) {
               </nav>
               
               <div>
-                <SignedOut>
+                {!userId ? (
                   <SignInButton mode="modal">
                     <button className="bg-secondary text-white px-6 py-2 rounded-full text-sm font-medium hover:bg-secondary/90 transition-colors shadow-sm">
                       Log In
                     </button>
                   </SignInButton>
-                </SignedOut>
-                <SignedIn>
+                ) : (
                   <div className="flex items-center gap-4">
-                    <a href="/admin" className="text-sm font-medium hover:text-secondary transition-colors">
+                    <a href="/admin/studio" className="text-sm font-medium hover:text-secondary transition-colors">
                       Admin
                     </a>
                     <UserButton afterSignOutUrl="/" />
                   </div>
-                </SignedIn>
+                )}
               </div>
             </div>
           </header>
